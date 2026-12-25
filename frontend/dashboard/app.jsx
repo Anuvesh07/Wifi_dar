@@ -1,6 +1,6 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Settings2, Bell, BellOff, ChevronDown, ScanLine, Play,
+import {ChevronLeft, ChevronRight, Settings2, Bell, BellOff, ChevronDown, ScanLine, Play,
   Footprints, CircleDashed, Wifi, Radio, Download, Trash2, FlaskConical,
   Cable, CircleAlert, Loader, Unplug, X, ShieldCheck,
   Square, History, Timer, ArrowRight, Check} from 'lucide-react'
@@ -56,6 +56,26 @@ function useMonitor(){
     return ()=>{dead=true;clearTimeout(timeout);clearTimeout(retry);ws.close()}
   },[])
   return [feed,online]
+}
+
+const notes=[
+  ['No motion','Someone sitting still can disappear from the motion signal.'],
+  ['Motion intensity','This score compares movement with the baseline. It isn’t a probability.'],
+  ['Signal gaps','Blank columns in the heatmap indicate missing measurements.'],
+  ['Calibration','Recalibrate after moving the board, router or furniture.']
+]
+function Guide(){
+  const [index,setIndex]=useState(0)
+  return <div className="guide">
+    <div className="row"><h3>Reading guide</h3>
+      <div className="actions">
+        <button className="icon small" aria-label="Previous tip" onClick={()=>setIndex((index+notes.length-1)%notes.length)}><ChevronLeft/></button>
+        <span>{index+1} / {notes.length}</span>
+        <button className="icon small" aria-label="Next tip" onClick={()=>setIndex((index+1)%notes.length)}><ChevronRight/></button>
+      </div>
+    </div>
+    <p key={index} aria-live="polite"><strong>{notes[index][0]}. </strong>{notes[index][1]}</p>
+  </div>
 }
 
 function Brand(){
@@ -211,7 +231,7 @@ function App(){
           <aside>
             <div className="row activityHead"><h2>Activity log</h2><button className="link" onClick={()=>open('Activity log')}>View all <ArrowRight/></button></div>
             <Events events={f.events}/>
-            <div className="footnote"><CircleAlert/>No motion only means no significant signal change. Someone may still be present.</div>
+            <Guide/>
           </aside>
         </div>
         <footer className="health">

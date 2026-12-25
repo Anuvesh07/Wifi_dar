@@ -82,7 +82,6 @@ h3{font-size:15px;font-weight:580;letter-spacing:-.02em}
 .plot{height:clamp(182px,21vh,290px);width:100%}
 .heat{height:clamp(144px,16vh,215px);margin-top:10px}
 aside{border-left:1px solid var(--line);padding-left:clamp(19px,2.3vw,40px);min-width:0;display:flex;flex-direction:column}
-.footnote{display:flex;gap:10px;padding:16px 0;color:var(--soft)}
 .activityHead{height:68px;background:var(--paper);position:sticky;top:0;z-index:2}
 .link{font-size:13px;gap:6px}
 .link svg{transition:transform .2s}.link:hover svg{transform:translateX(3px)}
@@ -93,6 +92,11 @@ aside{border-left:1px solid var(--line);padding-left:clamp(19px,2.3vw,40px);min-
 .event-icon.mint{color:var(--accent)}
 .event-icon svg{width:17px;height:17px}
 .events time{font:12px var(--mono);color:var(--soft);margin-left:auto}
+.guide{border-top:1px solid var(--line);padding:15px 0 12px;margin-top:15px}
+.guide .actions{font:11px var(--mono);gap:4px;color:var(--soft)}
+.guide .icon{border:0}
+.guide p{font-size:13px;min-height:42px;margin:4px 0 0;animation:reveal .26s ease-out}
+.guide strong{font-weight:600;color:var(--ink)}
 @keyframes reveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 .health{font:12px var(--mono);color:var(--soft);gap:0;padding:19px 0 27px;flex-wrap:wrap;row-gap:10px;border-top:1px solid var(--line)}
 .health span{gap:7px;padding:0 16px;border-left:1px solid var(--line)}
@@ -128,6 +132,7 @@ select{background:#fff;border:1px solid #aeb4ab;border-radius:6px;padding:10px}
   .dashboard{grid-template-columns:100%}.meter,.bars{display:none}
   .plots{padding-right:0}aside{padding:0;border:0;border-top:1px solid var(--line)}
   header .wrap{gap:28px}nav{gap:20px}.events li{min-height:46px}
+  .guide p{min-height:0}.guide{padding-bottom:20px}
 }
 @media(max-width:760px){
   header .wrap{height:auto;flex-wrap:wrap;padding-top:10px;gap:6px}
@@ -155,7 +160,7 @@ select{background:#fff;border:1px solid #aeb4ab;border-radius:6px;padding:10px}
   .title{grid-template-columns:66% 34%;padding:21px 0}.statusLine time{display:none}
   .btn{padding:0 13px}.title .actions{width:100%}.title .btn{flex:1}
   .chartHead{gap:4px}.brand{font-size:17px}
-  .events li{font-size:14px}
+  .events li{font-size:14px}.guide p{min-height:43px}
 }
 @media(max-width:375px){
   .source svg:first-child{display:none}.chartHead{flex-wrap:wrap}
