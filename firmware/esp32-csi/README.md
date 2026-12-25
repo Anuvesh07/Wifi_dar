@@ -53,7 +53,7 @@ On another machine, use an [ESP-IDF environment](https://docs.espressif.com/proj
 
 ## Image layout
 
-The ZIP contains three separate images and a SHA-256 manifest. Use each file at its own address. The application image alone is insufficient for initial installation.
+The ZIP contains three separate images and a SHA-256 manifest. New packages include the project license, third-party notices and supporting license files. The manifest covers these files too. Use each file at its own address. The application image alone is insufficient for initial installation.
 
 | Region | Address | File |
 | --- | --- | --- |

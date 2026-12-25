@@ -42,6 +42,9 @@ def package(folder, destination):
                  "backend/check_receiver.py", "backend/csi_parser.py", "backend/link_traffic.py",
                  "Set up CDPR Wi-Fi.cmd", "requirements.txt"):
         content[name] = (root / name).read_bytes()
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "documentation/licenses/dashboard.txt",
+                 "documentation/licenses/esp-idf.txt"):
+        content[name] = (root / name).read_bytes()
     content["README.md"] = Path(__file__).with_name("README.md").read_bytes()
     for name, data in content.items():
         release["sha256"][name]=hashlib.sha256(data).hexdigest()
