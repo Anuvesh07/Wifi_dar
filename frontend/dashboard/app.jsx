@@ -1,9 +1,9 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {Activity, AudioLines, Settings2, Bell, BellOff, ChevronDown, ScanLine, Play,
-  Footprints, CircleDashed, Wifi, Radio, Gauge, Download, Trash2, Clock3, FlaskConical,
-  ChartNoAxesColumnIncreasing, Cable, CircleAlert, Loader, Unplug, X, ShieldCheck,
-  Square, History, SlidersHorizontal, LayoutDashboard, Timer, ArrowRight, Check} from 'lucide-react'
+import {Settings2, Bell, BellOff, ChevronDown, ScanLine, Play,
+  Footprints, CircleDashed, Wifi, Radio, Download, Trash2, FlaskConical,
+  Cable, CircleAlert, Loader, Unplug, X, ShieldCheck,
+  Square, History, Timer, ArrowRight, Check} from 'lucide-react'
 import Signals from '../charts/Signal'
 import Dialog from '../components/dialog'
 import './style.css'
@@ -58,19 +58,27 @@ function useMonitor(){
   return [feed,online]
 }
 
+function Brand(){
+  return <div className="brand">
+    <svg aria-hidden="true" width="36" height="32" viewBox="0 0 36 32" fill="none" stroke="currentColor" strokeWidth="3.6">
+      <path d="M2 13v6m6-11v16M14 1v30m6-26v22m6-17v12m6-8v4"/>
+    </svg>CDPR
+  </div>
+}
+
 function Metrics({feed:f}){
   const [Icon,color]=stateInfo[f.state]
   const ok=f.state!=='Disconnected'
   const intensity=f.intensity
-  return <div className="metrics panel">
-    <div><span><Activity/>Activity</span><strong className={color}><Icon/>{f.state}</strong></div>
-    <div><span><Wifi/>Signal strength</span><strong>{ok?f.rssi:'—'} <small>dBm</small>
+  return <div className="metrics">
+    <div><span>Activity</span><strong className={color}><Icon/>{f.state}</strong></div>
+    <div><span>Signal strength</span><strong>{ok?f.rssi??'—':'—'} <small>dBm</small>
       <i className="bars">{[0,1,2,3,4].map(i=><b key={i} style={{height:6+4*i,opacity:ok&&f.rssi>=-90+i*10?1:.18}}/>)}</i>
     </strong></div>
-    <div><span><Gauge/>Motion intensity</span><strong>{intensity??'—'}<small>%</small>
+    <div><span>Motion intensity</span><strong>{intensity??'—'}<small>%</small>
       <i className="meter">{Array.from({length:20},(_,i)=><b key={i} style={{opacity:i*5<intensity?1:.16}}/>)}</i>
     </strong></div>
-    <div><span><Radio/>Packet rate</span><strong>{ok?f.rate:0} <small>pkt/s</small></strong></div>
+    <div><span>Packet rate</span><strong>{ok?f.rate:0} <small>pkt/s</small></strong></div>
   </div>
 }
 
@@ -92,9 +100,9 @@ function Sessions({source,refresh}){
   },[source,refresh])
   if(result?.error)return <p>Could not load test sessions.</p>
   if(result?.source!==source)return <p>Loading sessions…</p>
-  return <section className="panel sessions">
+  return <section className="sessions">
     <h2><History/>Saved tests · {source}</h2>
-    {!result.rows.length?<p>No recordings for this source yet. Start a test to save a labelled CSV.</p>:
+    {!result.rows.length?<div className="emptyLibrary"><History/><h3>No recordings yet</h3><p>Start a test for this source, then stop it to save your first recording here.</p></div>:
     result.rows.map(row=><div key={row.id} className="session row">
       <div><b>{row.label}</b><p>{new Date(row.start*1000).toLocaleString()} · {row.end?duration(row.end-row.start):'Recording'}{row.interrupted?' · Interrupted':''}</p></div>
       {row.end&&<a className="btn" href={'/api/export/'+row.id} download><Download/>Export CSV</a>}
@@ -162,11 +170,11 @@ function App(){
   const monitor=page==='Monitor'
   return <>
     <header><div className="wrap row">
-      <div className="brand"><AudioLines/>CDPR</div>
-      <nav>{[['Monitor',LayoutDashboard],['Test sessions',FlaskConical]].map(([name,Icon])=>
-        <button key={name} aria-current={page===name?'page':undefined} onClick={()=>navigate(name)}><Icon/>{name}</button>)}</nav>
+      <Brand/>
+      <nav>{['Monitor','Test sessions'].map(name=>
+        <button key={name} aria-current={page===name?'page':undefined} onClick={()=>navigate(name)}>{name}</button>)}</nav>
       <div className="actions utilities">
-        <button className={'badge '+(f.simulated?'amber':'blue')} onClick={()=>open('Sensor source')}>
+        <button className="source" onClick={()=>open('Sensor source')}>
           {f.simulated?<FlaskConical/>:<Cable/>}{f.simulated?'Simulated data':f.source}<ChevronDown/>
         </button>
         <button className="icon" title="In-app motion alerts" aria-label="In-app motion alerts" aria-pressed={alerts}
@@ -175,9 +183,15 @@ function App(){
       </div>
     </div></header>
     <main className="wrap">
-      <div className="row title">
-        <div className="heading"><h1>{monitor?'Room monitor':'Test sessions'}</h1>
-          <span className={'connection '+(offline?'red':'mint')}><i/>{!online?'Reconnecting':offline?'Disconnected':'Streaming'}</span></div>
+      <div className={'title '+(monitor?'':'library')}>
+        <div className="heading">
+          <div className="statusLine">
+            <span className={'connection '+(offline?'red':'')}><i/>{!online?'Reconnecting':offline?'Disconnected':'Streaming'}</span>
+            <span>{f.simulated?'Simulator':f.source}</span>
+            <time>{clock(f.time)}</time>
+          </div>
+          <h1 className="max-w-5xl">{monitor?'Room monitor':'Test sessions'}</h1>
+        </div>
         <div className="actions">
           {monitor?<button className="btn" disabled={locked||recording||calibrating||offline} onClick={()=>open('Calibrate')}><ScanLine/>Calibrate</button>:
           <button className="btn" disabled={locked||recording||calibrating} onClick={()=>open('Delete local data')}><Trash2/>Delete data</button>}
@@ -192,21 +206,21 @@ function App(){
         <progress max="1" value={f.progress}/><button onClick={()=>command('cancel')} disabled={locked}>Cancel</button></div>}
       {recording&&<div className="notice"><Timer/>{f.label} · Recording {duration(f.time-f.start)}</div>}
       {monitor?<><Metrics feed={f}/>
-        <div className="dashboard">
+        <div className="dashboard grid-flow-dense">
           <Signals key={f.generation} feed={f}/>
-          <aside className="panel">
-            <div className="row"><h2><History/>Activity log</h2><button className="link" onClick={()=>open('Activity log')}>View all <ArrowRight/></button></div>
+          <aside>
+            <div className="row activityHead"><h2>Activity log</h2><button className="link" onClick={()=>open('Activity log')}>View all <ArrowRight/></button></div>
             <Events events={f.events}/>
             <div className="footnote"><CircleAlert/>No motion only means no significant signal change. Someone may still be present.</div>
           </aside>
         </div>
-        <div className="health">
+        <footer className="health">
           <span><Wifi/>Channel {f.channel??'—'}</span>
           <span>Noise floor {offline?'—':f.noise} dBm</span>
           <span>Max gap {f.gap.toFixed(2)} s</span>
           <span>{f.rejected} rejected</span>
           <span><ShieldCheck/>Local processing</span>
-        </div></>:<Sessions source={f.source} refresh={f.session||f.generation}/>}
+        </footer></>:<Sessions source={f.source} refresh={f.session||f.generation}/>}
     </main>
     {modal&&<Dialog title={modal} close={close}>
       {modal==='Activity log'&&<><p>{f.source} · Last 100 changes, newest first</p><Events events={f.events} all/></>}

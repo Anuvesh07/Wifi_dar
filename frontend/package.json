@@ -5,7 +5,7 @@
     "build": "esbuild dashboard/app.jsx --bundle --minify --loader:.woff2=file --outdir=dist --entry-names=app && node -e \"require('fs').copyFileSync('index.html','dist/index.html')\""
   },
   "dependencies": {
-    "@fontsource-variable/manrope": "5.2.5",
+    "@fontsource-variable/geist": "6.0.0",
     "@fontsource/ibm-plex-mono": "5.2.6",
     "lucide-react": "0.468.0",
     "plotly.js-cartesian-dist-min": "3.1.0",
