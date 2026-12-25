@@ -6,8 +6,13 @@ import {ChevronLeft, ChevronRight, Settings2, Bell, BellOff, ChevronDown, ScanLi
   Square, History, Timer, ArrowRight, Check} from 'lucide-react'
 import Signals from '../charts/Signal'
 import Dialog from '../components/dialog'
+import {gsap} from 'gsap'
+import {useGSAP} from '@gsap/react'
+import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import Field from './Field'
 import './style.css'
+
+gsap.registerPlugin(useGSAP,ScrollTrigger)
 
 const clock=t=>new Date(t*1000).toLocaleTimeString('en-GB',{hour12:false})
 const duration=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>String(Math.max(0,v)).padStart(2,'0')).join(':')
@@ -183,6 +188,20 @@ function App(){
     }catch(e){if(modal)setError(e.message);else notify(e.message)}
     finally{setBusy(false)}
   }
+  const root=useRef(null)
+  const ready=!!feed
+  useGSAP(()=>{
+    if(!ready)return
+    const mm=gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)',()=>{
+      gsap.from(root.current.querySelectorAll('.title h1, .title .actions, .field, .metrics, .dashboard, .sessions'),
+        {autoAlpha:0,y:9,duration:.44,stagger:.048,ease:'power2.out',clearProps:'all'})
+      const health=root.current.querySelector('.health')
+      if(health)gsap.from(health.children,{opacity:.35,y:5,stagger:.05,duration:.3,
+        scrollTrigger:{trigger:health,start:'top 99%',once:true}})
+    })
+    return ()=>mm.revert()
+  },{scope:root,dependencies:[ready,page],revertOnUpdate:true})
   if(!feed)return <div className="loading"><Loader/>Connecting to the local monitor…</div>
   const f=online?feed:{...feed,state:'Disconnected',rate:0,intensity:null}
   const frozen=freeze?.generation===f.generation?freeze:null
@@ -205,7 +224,7 @@ function App(){
         <button className="icon" title="Settings" aria-label="Settings" onClick={()=>open('Settings')}><Settings2/></button>
       </div>
     </div></header>
-    <main className="wrap">
+    <main className="wrap" ref={root}>
       <div className={'title '+(monitor?'':'library')}>
         <div className="heading">
           <div className="statusLine">
