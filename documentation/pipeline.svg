@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="320" viewBox="0 0 1080 320" role="img" aria-labelledby="title desc">
+  <title id="title">How CDPR turns readings into alerts</title>
+  <desc id="desc">The ESP32 or simulator feeds the same parser. CDPR selects 62 bins, measures variation over one second, then checks the baseline and recent noise before updating the dashboard.</desc>
+  <rect width="1080" height="320" rx="20" fill="#182321"/>
+  <g fill="none" stroke="#6c859e" stroke-width="3">
+    <path d="M200 108H222Q235 108 235 121V201Q235 214 222 214H200M235 161H267M494 161H538M765 161H809"/>
+    <path d="m256 151 11 10-11 10m271-20 11 10-11 10m271-20 11 10-11 10" stroke="#ff986c"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#fcfaf2">
+    <g font-size="18" letter-spacing="2" font-weight="bold" fill="#ff986c">
+      <text x="118" y="44">SOURCE</text><text x="382" y="44">PARSE</text><text x="653" y="44">MEASURE</text><text x="924" y="44">DECIDE</text>
+    </g>
+    <rect x="32" y="70" width="168" height="76" rx="13" fill="#133934" stroke="#42b69f" stroke-width="2"/>
+    <rect x="32" y="176" width="168" height="76" rx="13" fill="#3c2b22" stroke="#ec9367" stroke-width="2"/>
+    <g fill="#24332f" stroke="#485b53" stroke-width="2">
+      <rect x="278" y="70" width="216" height="182" rx="13"/><rect x="549" y="70" width="216" height="182" rx="13"/><rect x="820" y="70" width="216" height="182" rx="13"/>
+    </g>
+    <g fill="none" stroke="#fe9871" stroke-width="7" stroke-linecap="round">
+      <path d="M339 145v-24m16 24v-39m16 39v-27m16 27V97m16 48v-31m16 31v-19m16 19v-38"/>
+      <path d="M591 126h19l11-15 13 27 13-44 16 56 14-41 12 17h33" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M864 137h25l12-12 14 13 17-41 19 41h40" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M864 114h125" stroke="#ffbd71" stroke-width="3" stroke-dasharray="6 7"/>
+    </g>
+    <g font-size="25" font-weight="600">
+      <text x="116" y="117">ESP32</text><text x="116" y="223">Simulator</text>
+      <text x="386" y="189">62 usable bins</text><text x="657" y="189">Variation</text><text x="928" y="189">Motion state</text>
+    </g>
+    <g font-size="21" fill="#d1ddd4">
+      <text x="386" y="222">Skip first 2 bins</text><text x="657" y="222">1-second window</text><text x="928" y="222">Baseline + noise</text>
+      <text x="538" y="294">Both sources use the same detector. Only the ESP32 measures the room.</text>
+    </g>
+  </g>
+</svg>

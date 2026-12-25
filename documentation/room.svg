@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="426" viewBox="0 0 1080 426" role="img" aria-labelledby="title desc">
+  <title id="title">The Wi-Fi sensing loop in one room</title>
+  <desc id="desc">A laptop sends test packets through the router. A person walking between the router and the ESP32 changes the reflected signals. The ESP32 returns channel measurements over USB to the laptop.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1"><stop stop-color="#25302e"/><stop offset="1" stop-color="#141c1c"/></linearGradient>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" stroke="#354441" stroke-width="1" fill="none"/></pattern>
+    <pattern id="pins" width="11" height="12" patternUnits="userSpaceOnUse"><circle cx="5.5" cy="6" r="2.7" fill="#eac484"/></pattern>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="3.6" markerHeight="3.6" refX="9" refY="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#acd1bd"/></marker>
+  </defs>
+  <rect width="1080" height="426" rx="22" fill="url(#night)"/>
+  <rect x="22" y="22" width="1036" height="242" rx="14" fill="url(#grid)"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#fcfaf2">
+    <g fill="none" stroke-linecap="round" stroke="#ff8052">
+      <path d="M200 155 419 48H652L874 155" stroke-dasharray="9 10" stroke-width="3" opacity=".63"/>
+      <path d="m211 160 212 62 111-79 120 76 218-61" stroke-dasharray="8 9" stroke-width="3" opacity=".72"/>
+      <path d="M196 155H879" stroke-width="3"/>
+      <path d="M249 130q19 25 0 50m24-71q36 46 0 92m25-115q54 70 0 138M811 130q-19 25 0 50m-24-71q-36 46 0 92m-25-115q-54 70 0 138" stroke-width="4" opacity=".75"/>
+      <circle cx="397" cy="155" r="5" fill="#ff8052"/><circle cx="697" cy="155" r="5" fill="#ff8052"/>
+    </g>
+    <g fill="#162e41" stroke="#c5e4f9" stroke-width="4" stroke-linecap="round">
+      <path d="M100 153 88 95m91 58 12-58"/><rect x="78" y="147" width="124" height="42" rx="10"/>
+      <path d="M90 162H190" opacity=".4"/><path d="M98 176h4m11 0h4m11 0h4" stroke="#ff8052"/>
+    </g>
+    <g transform="translate(879 115)">
+      <rect width="121" height="79" rx="8" fill="#124346" stroke="#71e3d9" stroke-width="2"/>
+      <rect x="6" y="0" width="110" height="12" fill="url(#pins)"/><rect x="6" y="66" width="110" height="12" fill="url(#pins)"/>
+      <rect x="11" y="16" width="52" height="46" rx="3" fill="#bfd1dc"/>
+      <path d="M18 50V30h7v14h7V30h7v14h7V30h8v20" stroke="#30556c" stroke-width="3" fill="none"/>
+      <rect x="73" y="21" width="19" height="20" rx="3" fill="#081526"/><circle cx="82" cy="54" r="4" fill="#56eed8"/>
+      <rect x="103" y="26" width="24" height="26" rx="3" fill="#c1cfdb"/>
+    </g>
+    <g stroke="#ffd291" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="553" cy="91" r="14" stroke="none" fill="#ffd291"/>
+      <path d="m543 120-13 48 25 21 10 28m-35-49-15 31-25 15m16-65 12-20 25-9 13 25 25 8"/>
+    </g>
+    <g font-size="26" font-weight="600">
+      <text x="140" y="241">Wi-Fi router</text><text x="940" y="241">ESP32</text>
+      <text x="539" y="272" fill="#ffd291">Movement changes the signal</text>
+    </g>
+    <g fill="none" stroke="#acd1bd" stroke-width="4" marker-end="url(#arrow)">
+      <path d="M459 350H156Q140 350 140 334V267"/><path d="M940 267V334Q940 350 924 350H620"/>
+    </g>
+    <g font-size="24" fill="#c0ded4"><text x="306" y="332">UDP test packets</text><text x="779" y="332">CSI over USB</text></g>
+    <rect x="483" y="300" width="114" height="65" rx="7" fill="#0b111b" stroke="#cad9ed" stroke-width="4"/>
+    <path d="M493 335h15l8-12 9 20 11-29 10 37 10-25 8 9h22" stroke="#ff8052" stroke-linejoin="round" stroke-width="3" fill="none"/>
+    <path d="M481 365h118l16 10H465Z" fill="#cad9ed"/>
+    <text x="540" y="407" font-size="23" font-weight="600">Local dashboard</text>
+  </g>
+</svg>

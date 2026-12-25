@@ -1,51 +1,99 @@
 # CDPR · Wi-Fi room monitor
 
-CDPR uses Wi-Fi channel state information from an ESP32 to detect movement and display signal changes in a local dashboard. You can try the simulator without hardware.
+**Watch movement change a Wi-Fi signal.** CDPR reads channel state information (CSI) from an ESP32, compares it with a quiet-room baseline and shows changes in a local dashboard. You can explore the whole interface with the built-in simulator.
 
-On a fresh checkout, follow [Rebuild or verify](#rebuild-or-verify) to install the dependencies and build the interface. Then double-click **Start CDPR.cmd** on Windows. The dashboard opens at [127.0.0.1:8765](http://127.0.0.1:8765/). Keep the terminal open and use Ctrl+C there to stop. To start without opening a tab, run `python launch.py --no-browser` with the dependencies installed in your active environment.
+[Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Privacy](#privacy-and-storage)
 
-**Every launch starts in Simulated data.** A generated 62-second history and continuing 20 packet/s signal exercise the parser, plots and detector. They tell you nothing about movement in your room. The simulator never takes over from a disconnected board.
+![A person changes reflected Wi-Fi paths between the router and ESP32. The laptop supplies local test traffic and receives measurements over USB.](documentation/room.svg)
 
-## Try it
+> **Prototype scope** — CDPR detects signal changes associated with motion. A person sitting still may produce a quiet signal. Never use “No motion” to conclude that the room is empty.
 
-1. Change the time range and pause the plots. The activity log and any test keep running. Enable the bell for in-tab motion alerts.
-2. Choose **Calibrate** for an eight-second synthetic baseline plus signal warm-up. Hardware calibration needs five quiet minutes.
-3. Choose **Start test**, label a recording and stop it after a few seconds. The label describes your intended trial. It does not control the detector or simulated movement.
-4. Open **Test sessions** to export CSV. The source selector filters the session list. In **Settings**, adjust sensitivity or delete all data for the current source. Deletion excludes copies you downloaded. Recording freezes sensitivity and source selection.
-5. The test board was a **classic ESP32-D0WD-V3 with 4 MB flash** running CDPR 1.0.3 on COM4. Follow the [receiver setup guide](firmware/esp32-csi/README.md) and [room test protocol](documentation/validation.md). After resetting a flashed board, release the serial port by selecting Simulator and run **Set up CDPR Wi-Fi.cmd** for COM4. Select your receiver's port at 921600 baud in the dashboard.
+## Quick start
 
-Keep the laptop and board on the same private LAN. When COM4 is active the laptop sends small UDP packets to the board through the router to generate steady Wi-Fi measurements. Selecting Simulator or stopping the service ends this traffic. A short gap over half a second pauses calibration until the signal window refills. A gap over two seconds or a receiver sequence restart resets calibration.
-
-## How it works
-
-PySerial reads the selected port. A simulator uses the same CSV format. The parser accepts the 25-field, 128-value ESP32 and ESP32-S3 router format. Two potentially invalid complex bins are consistently excluded. The charts show mean magnitude in arbitrary units and the other 62 bins on a relative colour scale. Gaps can leave blank heatmap columns.
-
-NumPy normalizes each frame by mean magnitude, then computes median absolute deviation over a one-second window. The empty-room baseline supplies a robust threshold and noise reference. The detector checks the last five seconds for repeated drops in raw amplitude. During unstable reception, a candidate needs stronger or longer evidence. A brief dip no longer clears an active alert, and a sustained return to quiet rearms the detector. A large noise increase or weak signal-to-noise ratio flags possible interference. A new window must fill before detection resumes. The intensity percentage is a capped score relative to the sensitivity-adjusted baseline. It does not represent a probability. No SciPy installation is required.
-
-See [detector checks](documentation/detector.md) for the decision rules, saved-session comparisons and live test procedure.
-
-A missing baseline or short data gap produces **Uncertain**. After two seconds without valid packets the source shows **Disconnected**. The port is retried on serial errors. A new channel interrupts a recording and selects its own baseline. Restarting the app returns to simulation. Reselect the same port to reuse its channel baseline. Recalibrate if the board, router, port assignment or room layout changes.
-
-## Data handling
-
-The FastAPI process binds only to loopback. Local tabs share one source and recording. React, Plotly, icons and fonts are bundled. Runtime needs no cloud service, microphone, camera or browser permissions. Use only in a room you control with everyone's consent. The local service has no account system. Other programs running on this computer may access it.
-
-- SQLite lives at `%USERPROFILE%\AppData\Local\CDPR\monitor.sqlite3` on Windows, outside this OneDrive project. Set `CDPR_DATA_DIR` before launch to override it.
-- Raw serial lines, credentials and MAC addresses are discarded. The graph buffer stays in memory. The latest 100 state changes are displayed. Real events older than seven days are pruned on the next real event for that port. Simulator activity is transient.
-- Labelled tests and baselines persist until deleted. A test saves up to about five measurement rows per second, including bin magnitudes, detector state, sensitivity and the largest packet gap since the previous saved sample. Unix timestamps use seconds. The device counter uses microseconds and can wrap. CSV exports are local files. Keep them outside synced folders if needed.
-- Closing a tab leaves the service and tests running. Stop recording explicitly. A service interruption marks unfinished tests as interrupted.
-
-## Rebuild or verify
-
-On a fresh Windows setup with Python 3.13 and Node.js, run from this directory in PowerShell. The first install needs internet access.
+On Windows, install Python 3.13 and Node.js. From the repository root, run these commands in PowerShell. The first install needs internet access.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 npm.cmd --prefix frontend ci --ignore-scripts
 npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe launch.py
+```
+
+For later launches, double-click **Start CDPR.cmd**. Open [the local dashboard](http://127.0.0.1:8765/) if needed. To skip opening a tab, add `--no-browser` to the launch command. Press **Ctrl+C** in the terminal to stop the service.
+
+### Try the simulator
+
+![Dashboard in Simulated data mode with the signal surface, motion state, amplitude graph, subcarrier heatmap and activity log](documentation/monitor.png)
+
+Every launch starts in **Simulated data**. CDPR generates 62 seconds of history and continues at 20 packets per second. These readings describe a simulation. A disconnected board never silently switches to the simulator.
+
+1. Select **30s**. Compare spikes in **CSI amplitude** with vertical patterns in the **Subcarrier heatmap**. Pause to inspect a moment. The activity log and active recording keep running.
+2. Choose **Calibrate** for an eight-second quiet simulation plus signal warm-up. The ESP32 needs five quiet minutes.
+3. Select **Start test**, choose a label and start recording. Stop the test after a few seconds. Labels describe your experiment and have no effect on the signal or detector.
+4. Open **Test sessions → Export CSV**. Sessions are filtered by source. Recording locks the source and sensitivity controls.
+
+Use the bell for motion notifications in the current tab. **Settings** lets you change sensitivity or delete stored data for the selected source.
+
+## Connect an ESP32
+
+The tested receiver was a **classic ESP32-D0WD-V3**, 4 MB flash, with CDPR firmware **1.0.3**. The firmware image targets the classic ESP32. Do not flash it onto an ESP32-S3.
+
+| Step | What to do |
+| --- | --- |
+| Prepare | Follow the [firmware guide](firmware/esp32-csi/README.md). Put the board and router on opposite sides of the test area. Keep both fixed. |
+| Connect | Use a USB data cable. Put the laptop and board on the same private LAN, with 2.4 GHz Wi-Fi for the ESP32 and client-to-client traffic enabled. |
+| Configure | Select **Simulator** to release the port. For COM4, run **Set up CDPR Wi-Fi.cmd**. For another port, use `.\.venv\Scripts\python.exe -m backend.setup_wifi --port COM7` with your port. Repeat after resetting the board. |
+| Verify | Open **Simulated data**, choose the board’s port, set **921600 baud** and click **Apply source**. Check that the packet count increases. |
+| Calibrate | Leave the room empty for **five minutes**. Recalibrate if you move the board, router or furniture, or change the port assignment. |
+
+While the receiver is selected, the laptop sends small UDP packets through the router to the ESP32. This keeps measurements flowing even on a quiet network. Select **Simulator** or stop the service to end this traffic. Closing a browser tab leaves the service running.
+
+## How it works
+
+![The ESP32 and simulator feed a common parser. It selects 62 bins and measures one-second variation before comparing it with baseline noise.](documentation/pipeline.svg)
+
+The upper signal surface shows recent subcarrier samples in perspective. The amplitude plot shows their average strength in arbitrary units. The heatmap separates the **62 usable bins** over time, with colour relative to the displayed range. Missing samples can leave blank columns.
+
+| Dashboard state | Interpretation |
+| --- | --- |
+| **Motion detected** | Signal variation stayed above the detection threshold long enough to trigger an alert. |
+| **No motion** | The detector sees no sustained change. Someone may still be present. |
+| **Calibrating** | CDPR is learning the quiet-room baseline. |
+| **Interference** | Increased noise or a weak signal makes the measurement unreliable. |
+| **Uncertain** | The baseline is missing or there is too little recent data. |
+| **Disconnected** | Valid packets stopped for more than two seconds, or the dashboard lost the service. |
+
+<details>
+<summary><strong>Signal processing and recovery</strong></summary>
+
+PySerial reads the selected port. The simulator uses the same CSV format. The parser accepts 25 fields with 128 CSI values and skips two potentially invalid complex bins.
+
+NumPy normalizes each frame by its mean magnitude, then computes median absolute deviation over a one-second window. The empty-room baseline supplies a threshold and noise reference. The detector checks five seconds of raw amplitudes for repeated drops. If reception is unstable, it needs stronger or longer evidence. Brief dips do not clear an alert. Sustained quiet rearms the detector.
+
+Motion intensity is a capped score relative to the sensitivity-adjusted baseline. It is not a probability. See the [decision rules](documentation/detector.md) for exact thresholds.
+
+Gaps over half a second pause calibration until the window refills. Gaps over two seconds or a receiver sequence restart reset calibration. Serial errors trigger a retry. Changing Wi-Fi channels interrupts recording and selects the new channel’s baseline. After a restart, reselect the same port to reuse its channel baseline.
+
+</details>
+
+## Privacy and storage
+
+Use CDPR only in a room you control with everyone’s consent. The FastAPI service listens on loopback. Charts, fonts and icons are bundled locally. The monitor uses no camera, microphone or cloud processing. All local tabs share one source and recording. Other programs on this computer may access the local service, which has no account system.
+
+- **Database** — SQLite lives at `%USERPROFILE%\AppData\Local\CDPR\monitor.sqlite3` on Windows. Set `CDPR_DATA_DIR` before launch to override it. Run one service per database.
+- **Live data** — The chart buffer stays in memory. CDPR discards raw serial lines, credentials and MAC addresses. It displays the latest 100 state changes. Hardware events older than seven days are pruned on the next event for that port. Simulated activity is transient.
+- **Recordings** — Labelled tests and baselines persist until deleted. Each saved row includes bin magnitudes, detector state, sensitivity and the largest packet gap since the previous sample. Unix timestamps use seconds. The device counter uses microseconds and can wrap.
+- **Exports** — Stop recording explicitly. A service interruption marks unfinished tests as interrupted. Deleting a source’s data leaves previously downloaded CSV files on disk. Store exports outside synced folders when appropriate.
+
+## Rebuild or verify
+
+After editing the frontend, rebuild the bundle. For runtime-only Python dependencies use `requirements.txt`. The development dependencies include the test tools.
+
+```powershell
+npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\python.exe -m tests.browser_check
 ```
 
-The browser check uses installed Chrome, creates a temporary database, and writes screenshots under `tmp`. For a runtime-only Python install use `requirements.txt`. Source changes in `frontend` need a new build. Run a single server per database.
+The browser check uses installed Chrome and an isolated temporary database. Screenshots are written under `tmp`.
