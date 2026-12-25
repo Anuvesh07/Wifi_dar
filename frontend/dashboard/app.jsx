@@ -6,6 +6,7 @@ import {ChevronLeft, ChevronRight, Settings2, Bell, BellOff, ChevronDown, ScanLi
   Square, History, Timer, ArrowRight, Check} from 'lucide-react'
 import Signals from '../charts/Signal'
 import Dialog from '../components/dialog'
+import Field from './Field'
 import './style.css'
 
 const clock=t=>new Date(t*1000).toLocaleTimeString('en-GB',{hour12:false})
@@ -132,6 +133,7 @@ function Sessions({source,refresh}){
 
 function App(){
   const [feed,online]=useMonitor()
+  const [freeze,setFreeze]=useState(null)
   const [page,navigate]=useState('Monitor')
   const [modal,show]=useState('')
   const [message,notify]=useState('')
@@ -183,6 +185,7 @@ function App(){
   }
   if(!feed)return <div className="loading"><Loader/>Connecting to the local monitor…</div>
   const f=online?feed:{...feed,state:'Disconnected',rate:0,intensity:null}
+  const frozen=freeze?.generation===f.generation?freeze:null
   const recording=!!f.session
   const calibrating=f.progress!==null
   const offline=f.state==='Disconnected'
@@ -192,7 +195,7 @@ function App(){
     <header><div className="wrap row">
       <Brand/>
       <nav>{['Monitor','Test sessions'].map(name=>
-        <button key={name} aria-current={page===name?'page':undefined} onClick={()=>navigate(name)}>{name}</button>)}</nav>
+        <button key={name} aria-current={page===name?'page':undefined} onClick={()=>{if(page!==name)setFreeze(null);navigate(name)}}>{name}</button>)}</nav>
       <div className="actions utilities">
         <button className="source" onClick={()=>open('Sensor source')}>
           {f.simulated?<FlaskConical/>:<Cable/>}{f.simulated?'Simulated data':f.source}<ChevronDown/>
@@ -218,6 +221,7 @@ function App(){
           {recording?<button className="btn stop" disabled={locked} onClick={()=>command('stop',{},'Test saved to Test sessions')}><Square/>Stop test</button>:
           <button className="btn primary" disabled={locked||calibrating||offline||!f.calibrated} onClick={()=>open('Start test')}><Play/>Start test</button>}
         </div>
+        {monitor&&<Field key={f.generation} points={(frozen||f).points} offline={offline} time={(frozen||f).time}/>}
       </div>
       {!online&&<div className="notice">Local service unavailable. Retrying automatically. Last readings are frozen.</div>}
       {online&&offline&&<div className="notice">Waiting for valid CSI packets on {f.source}. Check the cable, firmware and baud rate.</div>}
@@ -227,7 +231,7 @@ function App(){
       {recording&&<div className="notice"><Timer/>{f.label} · Recording {duration(f.time-f.start)}</div>}
       {monitor?<><Metrics feed={f}/>
         <div className="dashboard grid-flow-dense">
-          <Signals key={f.generation} feed={f}/>
+          <Signals key={f.generation} feed={f} freeze={frozen} setFreeze={setFreeze}/>
           <aside>
             <div className="row activityHead"><h2>Activity log</h2><button className="link" onClick={()=>open('Activity log')}>View all <ArrowRight/></button></div>
             <Events events={f.events}/>

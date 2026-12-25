@@ -62,9 +62,8 @@ function Plot({points, seconds, heat, end}) {
   return <div className={heat?'plot heat':'plot'} ref={ref} role="img" aria-label={heat?'CSI amplitude by subcarrier over time':'Mean CSI amplitude over time'}/>
 }
 
-export default function Signals({feed}) {
+export default function Signals({feed,freeze,setFreeze}) {
   const [seconds,setSeconds]=useState(30)
-  const [freeze,setFreeze]=useState(null)
   const paused=freeze!==null
   const {points,time}=freeze||feed
   return <div className="plots">
