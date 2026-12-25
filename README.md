@@ -2,7 +2,7 @@
 
 **Watch movement change a Wi-Fi signal.** CDPR reads channel state information (CSI) from an ESP32, compares it with a quiet-room baseline and shows changes in a local dashboard. You can explore the whole interface with the built-in simulator.
 
-[Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Test results](#test-results) · [Roadmap](#roadmap) · [Privacy](#privacy-and-storage)
+[Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Test results](#test-results) · [Roadmap](#roadmap) · [Privacy](#privacy-and-storage) · [License](#license)
 
 ![A person changes reflected Wi-Fi paths between the router and ESP32. The laptop supplies local test traffic and receives measurements over USB.](documentation/room.svg)
 
@@ -126,3 +126,9 @@ npm.cmd --prefix frontend run build
 ```
 
 The browser check uses installed Chrome and an isolated temporary database. Screenshots are written under `tmp`.
+
+## License
+
+WiFi_DAR (CDPR) is licensed under the [Apache License, Version 2.0](LICENSE). You may use, modify and distribute the original code, including in commercial products, under those terms.
+
+Third-party software, fonts and icons retain their own licenses. Review the [third-party notices](THIRD_PARTY_NOTICES.md) before redistributing a dashboard build or firmware archive.
