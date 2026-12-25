@@ -2,7 +2,7 @@
 
 **Watch movement change a Wi-Fi signal.** CDPR reads channel state information (CSI) from an ESP32, compares it with a quiet-room baseline and shows changes in a local dashboard. You can explore the whole interface with the built-in simulator.
 
-[Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Privacy](#privacy-and-storage)
+[Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Test results](#test-results) · [Roadmap](#roadmap) · [Privacy](#privacy-and-storage)
 
 ![A person changes reflected Wi-Fi paths between the router and ESP32. The laptop supplies local test traffic and receives measurements over USB.](documentation/room.svg)
 
@@ -76,6 +76,35 @@ Motion intensity is a capped score relative to the sensitivity-adjusted baseline
 Gaps over half a second pause calibration until the window refills. Gaps over two seconds or a receiver sequence restart reset calibration. Serial errors trigger a retry. Changing Wi-Fi channels interrupts recording and selects the new channel’s baseline. After a restart, reselect the same port to reuse its channel baseline.
 
 </details>
+
+## Test results
+
+The [assisted hardware test](documentation/ESP32-firmware-test.md) delivered **21.89 valid measurements per second** with no skipped sequence numbers or queue drops. That test verified acquisition. Walking and empty-room trials measure detection quality separately.
+
+| Run at 60% sensitivity | Walking cues with a fresh alert | Alerts in 10 empty minutes |
+| --- | ---: | ---: |
+| Original detector, live trial | 14/20 | 13 |
+| Original detector, saved-data replay | 13/20 | 10 |
+| Revised detector, same replay | **17/20** | **1** |
+| Target for fresh live trials | ≥ 18/20 | ≤ 1 |
+
+![In offline replay, the new detector increased hits from 13 to 17 out of 20 and reduced empty-room alerts from 10 to 1.](documentation/replay.svg)
+
+**Why the numbers differ.** The receiver typically delivers about 20 samples per second. Recordings store about five, so replay can miss or shift transitions. A hit counted once per cue if a fresh alert appeared within seven seconds. Cue timing includes the participant’s reaction time.
+
+The revised detector was tuned on these recordings. At 50% sensitivity it missed more weak changes. **Fresh live validation is pending.** Next, keep sensitivity at 60%, repeat 20 walks and record a separate ten-minute empty-room test.
+
+[Review the replay comparison](documentation/detector.md) · [Run the room trials](documentation/validation.md)
+
+## Roadmap
+
+| Phase | Status | Goal |
+| --- | --- | --- |
+| 0 · Room preparation | Protocol ready | Fix the hardware positions, mark routes and establish a baseline. |
+| 1 · Wi-Fi sensing | Working prototype | Capture CSI, filter noise and validate the revised detector on fresh trials. |
+| 2 · Doorway counting | Planned | Use two sensing zones to distinguish entry, exit and a turnaround. |
+| 3 · Spatial display | Optional | Map anonymous moving targets with an additional radar sensor. |
+| 4 · Reliability | Planned | Test long runs, interference, coverage and recovery from disconnects. |
 
 ## Privacy and storage
 

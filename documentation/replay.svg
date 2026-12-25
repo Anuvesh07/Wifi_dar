@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="310" viewBox="0 0 1080 310" role="img" aria-labelledby="title desc">
+  <title id="title">Original and revised detectors on the same recorded data at 60 percent sensitivity</title>
+  <desc id="desc">In offline replay, walking hits rose from 13 to 17 out of 20. Empty-room alerts fell from 10 to 1 in ten minutes. The targets are 18 or more hits and at most one alert.</desc>
+  <rect width="1080" height="310" rx="20" fill="#182321"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="36" y="44" font-size="19" letter-spacing="2" font-weight="bold" fill="#acd1bd">OFFLINE REPLAY   /   60% SENSITIVITY</text>
+    <path d="M540 71V278" stroke="#324357" stroke-width="2"/>
+    <g font-weight="600" fill="#eff6ff" font-size="27">
+      <text x="36" y="95">Walks with a new alert</text><text x="576" y="95">Alerts in 10 empty minutes</text>
+    </g>
+    <g fill="#3b4b46">
+      <rect x="160" y="128" width="250" height="24" rx="5"/><rect x="160" y="189" width="250" height="24" rx="5"/>
+      <rect x="700" y="128" width="250" height="24" rx="5"/><rect x="700" y="189" width="250" height="24" rx="5"/>
+    </g>
+    <g fill="#acd1bd"><rect x="160" y="128" width="162.5" height="24" rx="5"/><rect x="700" y="128" width="250" height="24" rx="5"/></g>
+    <g fill="#ff8455"><rect x="160" y="189" width="212.5" height="24" rx="5"/><rect x="700" y="189" width="25" height="24" rx="5"/></g>
+    <g fill="#dfeae4" font-size="23">
+      <text x="36" y="148">Original</text><text x="36" y="209">Revised</text><text x="576" y="148">Original</text><text x="576" y="209">Revised</text>
+      <g font-weight="bold" text-anchor="end"><text x="501" y="148">13/20</text><text x="501" y="209" fill="#ff996c">17/20</text><text x="1036" y="148">10</text><text x="1036" y="209" fill="#ff996c">1</text></g>
+    </g>
+    <path d="M385 116V227M725 116V227" stroke="#ffdb87" stroke-width="3" stroke-dasharray="5 5"/>
+    <g fill="#ffdb87" font-size="22"><text x="36" y="268">Target ≥ 18 of 20 walks</text><text x="576" y="268">Target ≤ 1 alert</text></g>
+  </g>
+</svg>
