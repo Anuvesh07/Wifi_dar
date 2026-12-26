@@ -2,6 +2,8 @@
 
 **Watch movement change a Wi-Fi signal.** CDPR reads channel state information (CSI) from an ESP32, compares it with a quiet-room baseline and shows changes in a local dashboard. You can explore the whole interface with the built-in simulator.
 
+**[Watch the CDPR video on YouTube](https://www.youtube.com/watch?v=J7gPahkFBBk)**
+
 [Quick start](#quick-start) · [Connect an ESP32](#connect-an-esp32) · [How it works](#how-it-works) · [Test results](#test-results) · [Roadmap](#roadmap) · [Privacy](#privacy-and-storage) · [License](#license)
 
 ![A person changes reflected Wi-Fi paths between the router and ESP32. The laptop supplies local test traffic and receives measurements over USB.](documentation/room.svg)
